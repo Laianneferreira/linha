@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Linha</title>
+<meta name="apple-mobile-web-app-title" content="Linha">
+<meta name="theme-color" content="#F2F1EA">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23FF4659%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23D91C33%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M22%2015%20V39%20Q22%2045%2028%2045%20H42%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2222%22%20r%3D%225.5%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
+
+<style>
+/* VOICE: o mesmo dos três apps — escuro, direto, botões grandes.
+   IDEA: um chaveiro com três chaves: Rotina, Finanças e Treino num lugar só.
+   PICTURE: os próprios apps; em cima, uma barra fina de troca com pílula deslizante.
+   COLOUR and TYPE: #0A0A10, vermelho #FF3B4E, Hanken Grotesk, como nos três.
+   LAYOUT: barra de 52px no topo (com a área segura do iPhone), o app escolhido ocupa o resto. */
+:root{color-scheme:dark;--bg:#0A0A10;--card:#15151D;--ink:#ECEAE8;--mute:#8E8E97;--line:#272733;--accent:#FF3B4E}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#F4F2F1;--card:#fff;--ink:#161618;--mute:#6C6C73;--line:#E3DFDD;--accent:#E5233A}}
+:root[data-theme=light]{color-scheme:light;--bg:#F4F2F1;--card:#fff;--ink:#161618;--mute:#6C6C73;--line:#E3DFDD;--accent:#E5233A}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.2 "Hanken Grotesk",system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#bar{position:fixed;left:0;right:0;top:0;z-index:10;font-family:"Hanken Grotesk",system-ui,-apple-system,sans-serif;padding:calc(7px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px));background:var(--bg);border-bottom:1px solid var(--line)}
+#seg{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:420px;margin:0 auto;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:12px;padding:3px}
+#pill{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:9px;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px color-mix(in srgb,var(--ink) 10%,transparent);transition:transform .28s cubic-bezier(.3,.7,.3,1)}
+#seg button{position:relative;z-index:1;border:0;background:transparent;color:var(--mute);font:inherit;font-size:13.5px;font-weight:500;letter-spacing:-.005em;min-height:34px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+#seg button[aria-selected=true]{color:var(--ink);font-weight:600}
+#seg button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#apps{position:fixed;left:0;right:0;bottom:0;top:calc(49px + env(safe-area-inset-top,0px))}
+#apps iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg);display:none}
+#apps iframe.on{display:block}
+#lt{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top,0px));z-index:20;transform:translate(-50%,-12px);opacity:0;pointer-events:none;width:min(92vw,440px);display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 28px rgba(0,0,0,.18);transition:opacity .2s,transform .2s}
+#lt.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#lt span{flex:1;font-size:14px;font-weight:500;line-height:1.35}
+#lt button{border:0;border-radius:11px;min-height:40px;padding:0 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+#lt .go{background:var(--accent);color:#fff}#lt .x{background:transparent;color:var(--mute);padding:0 8px}
+
+#seg{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))!important}
+#pill{width:calc((100% - 6px)/var(--n,4))!important}
+#barw{display:flex;align-items:center;gap:6px;max-width:470px;margin:0 auto}
+#barw #seg{flex:1;margin:0}
+#gear{width:38px;height:38px;border:0;border-radius:12px;background:transparent;color:var(--mute);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
+#gear:focus-visible{outline:2px solid var(--ink)}
+#seg .dot{width:7px;height:7px;border-radius:4px;background:#B5502E;display:none}
+#seg .dot.on{display:inline-block}
+body.solo #bar{display:none}
+body.solo #apps{top:0}
+#gate{position:fixed;inset:0;z-index:100;background:#F2F1EA;color:#1E2A1F;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,-apple-system,sans-serif}
+#gate[hidden]{display:none}
+#gate .card{width:min(380px,100%);display:flex;flex-direction:column;gap:14px}
+#gate h1{margin:0;font-size:28px;font-weight:500;letter-spacing:-.01em}
+#gate p{margin:0;color:#55705C;font-size:14px;line-height:1.45}
+#gate label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#3F4A41}
+#gate input{height:48px;border-radius:14px;border:1px solid #DCD9CE;background:#fff;padding:0 14px;font-size:16px;color:#1E2A1F}
+#gate .go{height:50px;border-radius:16px;border:0;background:#3F5A47;color:#F7F5EF;font-size:15px;font-weight:500;cursor:pointer}
+#gate .go:disabled{opacity:.6}
+#gate .lnk{background:transparent;border:0;color:#3F5A47;font-size:14px;text-decoration:underline;cursor:pointer;padding:8px}
+#gmsg{min-height:20px;color:#7A3A1F!important}
+#cfg{position:fixed;inset:0;z-index:90;background:rgba(20,26,21,.35);display:none;align-items:flex-end;justify-content:center}
+#cfg.on{display:flex}
+#cfg .in{width:min(520px,100%);background:#F2F1EA;color:#1E2A1F;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;max-height:88vh;overflow:auto;font-family:Inter,system-ui,sans-serif}
+#cfg h2{margin:0;font-size:18px;font-weight:500}
+#cfg h3{margin:8px 0 0;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#55705C}
+#cfg p,#cfg li{font-size:14px;line-height:1.45;margin:0}
+#cfg ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+#cfg .row{display:flex;gap:8px}
+#cfg input{flex:1;height:44px;border-radius:12px;border:1px solid #DCD9CE;background:#fff;padding:0 12px;font-size:16px}
+#cfg button{height:44px;border-radius:12px;border:1px solid #DCD9CE;background:#fff;font-size:14px;padding:0 14px;cursor:pointer;color:#1E2A1F}
+#cfg button.pri{background:#3F5A47;border:0;color:#F7F5EF;font-weight:500}
+#cfg .ok{color:#3F5A47;font-weight:500}
+</style>
+<script>(function(){var K='uni.salvia';var st=document.createElement('style');st.textContent='html.salvia{color-scheme:light}html.salvia body{background:#F2F1EA!important;color:#1E2A1F!important}html.salvia .seg,html.salvia [role=tablist]{background:#E4E7DB!important}html.salvia .seg button.on,html.salvia [role=tablist] [aria-selected=true]{background:#2C3A2C!important;color:#fff!important}';document.head.appendChild(st);
+function ap(){try{document.documentElement.classList.toggle('salvia',localStorage.getItem(K)==='1');document.querySelectorAll('iframe').forEach(function(f){try{f.contentWindow.__salviaApply&&f.contentWindow.__salviaApply()}catch(e){}})}catch(e){}}
+ap();window.addEventListener('storage',ap);window.addEventListener('message',function(e){if(e.data&&'salvia' in e.data)ap()});document.addEventListener('DOMContentLoaded',ap);})();</script>
+</head>
+<body>
+<div id="gate" hidden><form class="card" id="gform">
+<h1 id="gtitle">Entrar</h1>
+<p>Linha · Rotina, Finanças, Treino e o chat do trabalho.</p>
+<label>E-mail<input id="gemail" type="email" autocomplete="email" inputmode="email" required></label>
+<label>Senha<input id="gpass" type="password" autocomplete="current-password" minlength="6" required></label>
+<p id="gmsg" role="status" aria-live="polite"></p>
+<button class="go" id="gbtn" type="submit">Entrar</button>
+<button class="lnk" id="gswap" type="button">Ainda não tenho conta</button>
+</form></div>
+<div id="cfg" role="dialog" aria-modal="true" aria-labelledby="cfgT"><div class="in" id="cfgIn"></div></div>
+<nav id="bar" aria-label="Apps"><div id="barw"><div id="seg" role="tablist">
+<span id="pill"></span>
+<button role="tab" data-k="rotina" aria-selected="true">Rotina</button>
+<button role="tab" data-k="financas" aria-selected="false">Finanças</button>
+<button role="tab" data-k="treino" aria-selected="false">Treino</button>
+<button role="tab" data-k="chat" aria-selected="false">Chat <span class="dot" id="chatDot"></span></button>
+</div><button id="gear" type="button" aria-label="Configurações do app"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></nav>
+<main id="apps"></main>
+<div id="lt" role="status" aria-live="polite"><span id="ltm"></span><button class="go" id="ltb"></button><button class="x" id="ltx" aria-label="Fechar">✕</button></div>
+<script>/* aviso de erro na tela (em vez de tela preta), com botão para recarregar */
+(function(){var shown=0;function show(msg){try{if(shown>2)return;shown++;var d=document.getElementById('errbx');if(!d){d=document.createElement('div');d.id='errbx';d.style.cssText='position:fixed;left:10px;right:10px;bottom:90px;z-index:99999;background:#2b1d1d;color:#ffd7d2;border:1px solid #ff6b5b;border-radius:14px;padding:12px 14px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4)';(document.body||document.documentElement).appendChild(d)}
+d.innerHTML='<b>⚠️ Algo deu errado nesta tela.</b><br><span style="opacity:.85">Tire um print e mande para o Claude:</span><br><code style="display:block;margin:6px 0;white-space:pre-wrap;word-break:break-word;color:#fff"></code><button style="background:#ff6b5b;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:600">Recarregar</button>';
+d.querySelector('code').textContent=String(msg||'erro').slice(0,300)+' · '+location.pathname.split('/').pop();d.querySelector('button').onclick=function(){location.reload()}}catch(e){}}
+window.addEventListener('error',function(e){show((e&&e.message)+(e&&e.lineno?' (linha '+e.lineno+')':''))});})();
+</script>
+<script>
+window.startApps=function(ME){
+const APPS={rotina:{src:'linha.html',t:'Linha · Rotina'},financas:{src:'prumo.html',t:'Linha · Finanças'},treino:{src:'forja.html',t:'Linha · Treino'},chat:{src:'chat.html',t:'Linha · Chat'}};
+const ORD=ME.isOwner?['rotina','financas','treino','chat']:['chat'];
+if(!ME.isOwner){document.body.classList.add('solo');Object.keys(APPS).forEach(k=>{if(k!=='chat')delete APPS[k]})}
+const apps=document.getElementById('apps'),pill=document.getElementById('pill'),btns=[...document.querySelectorAll('#seg button')];
+const frames={};
+function themeTo(f){try{const t=document.documentElement.getAttribute('data-theme'),r=f.contentDocument&&f.contentDocument.documentElement;if(!r)return;if(t)r.setAttribute('data-theme',t);else r.removeAttribute('data-theme')}catch(e){}}
+function frame(k){if(frames[k])return frames[k];const f=document.createElement('iframe');f.src=APPS[k].src;f.title=APPS[k].t;f.setAttribute('allow','clipboard-write; autoplay');f.addEventListener('load',()=>themeTo(f));apps.appendChild(f);frames[k]=f;return f}
+function show(k,push){if(!APPS[k])k=ORD[0];const i=ORD.indexOf(k);
+  pill.style.transform='translateX('+(i*100)+'%)';
+  btns.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===k)));
+  const f=frame(k);Object.values(frames).forEach(x=>x.classList.toggle('on',x===f));
+  document.title=APPS[k].t;
+  try{localStorage.setItem('linha-app',k)}catch(e){}
+  if(push&&location.hash.slice(1)!==k){try{history.replaceState(null,'','#'+k)}catch(e){location.hash=k}}
+  try{f.contentWindow&&f.contentWindow.focus()}catch(e){}}
+btns.forEach(b=>b.addEventListener('click',()=>show(b.dataset.k,true)));
+document.getElementById('seg').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const cur=ORD.indexOf((btns.find(b=>b.getAttribute('aria-selected')==='true')||btns[0]).dataset.k);const n=ORD[(cur+(e.key==='ArrowRight'?1:ORD.length-1))%ORD.length];show(n,true);btns[ORD.indexOf(n)].focus()});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(APPS[h])show(h)});
+new MutationObserver(()=>Object.values(frames).forEach(themeTo)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+/* ---------- ponte entre os apps ---------- */
+const API={};
+const lt=document.getElementById('lt');let ltT=null,ltFn=null;
+function offer(msg,label,fn){document.getElementById('ltm').textContent=msg;const b=document.getElementById('ltb');b.textContent=label||'';b.hidden=!label;ltFn=fn||null;lt.classList.add('show');clearTimeout(ltT);ltT=setTimeout(()=>lt.classList.remove('show'),label?9000:3200)}
+document.getElementById('ltb').addEventListener('click',()=>{lt.classList.remove('show');const f=ltFn;ltFn=null;if(f)try{f()}catch(e){}});
+document.getElementById('ltx').addEventListener('click',()=>{lt.classList.remove('show');ltFn=null});
+window.LINKBUS={
+  reg(k,api){API[k]=api;this.emit('ready',{from:k})},
+  api(k){return API[k]||null},
+  emit(ev,data){Object.entries(API).forEach(([k,a])=>{if(data&&data.from===k)return;try{a.on&&a.on(ev,data||{})}catch(e){}})},
+  show(k,then){frame(k);show(k,true);if(then){let n=0;const go=()=>{if(API[k]){try{then(API[k])}catch(e){}}else if(n++<40)setTimeout(go,150)};setTimeout(go,60)}},
+  offer,
+  /* itens marcados como comprados: junta os de alguns segundos e oferece lançar o gasto */
+  bought(n){BQ.push(String(n||'').slice(0,40));clearTimeout(BT);BT=setTimeout(()=>{const L=BQ.splice(0).filter(Boolean);if(!L.length||!API.financas)return;
+    const desc=L.length===1?L[0]:L.length<=3?L.join(', '):L.slice(0,3).join(', ')+' e mais '+(L.length-3);
+    offer(L.length===1?'✅ '+L[0]+' comprado':'✅ '+L.length+' itens comprados','💸 Lançar gasto',()=>window.LINKBUS.show('financas',a=>a.newTx({desc:'Compras: '+desc,cat:'mercado'})))},1600)}
+};
+const BQ=[];let BT=null;
+let start=location.hash.slice(1);if(!APPS[start]){try{start=localStorage.getItem('linha-app')||ORD[0]}catch(e){start=ORD[0]}}if(!APPS[start])start=ORD[0];
+show(start);
+setTimeout(()=>ORD.forEach(frame),1200);
+window.LINKBUS.chatPing=()=>{const on=(btns.find(b=>b.getAttribute('aria-selected')==='true')||{}).dataset;if(!on||on.k!=='chat'||document.visibilityState!=='visible')document.getElementById('chatDot').classList.add('on')};
+btns.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.k==='chat'){document.getElementById('chatDot').classList.remove('on');try{frames.chat.contentWindow.__chatShown&&frames.chat.contentWindow.__chatShown()}catch(e){}}}));
+window.openCfg&&document.getElementById('gear').addEventListener('click',()=>openCfg(ME));
+};
+</script>
+<script>
+window.openCfg=function(ME){
+  const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const inst=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  const el=document.getElementById('cfgIn');
+  el.innerHTML=`<h2 id="cfgT">Configurações do app</h2>
+  <h3>Instalar no iPhone</h3>
+  ${inst?'<p class="ok">✓ O app já está instalado neste aparelho.</p>':`<p>O iPhone não deixa site nenhum se instalar sozinho, então são 3 toques:</p>
+  <ol><li>Abra este endereço no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>.</li></ol>
+  <div class="row"><button class="pri" id="cfgShare" type="button">${navigator.share?'Abrir o Compartilhar':'Copiar o endereço do app'}</button></div>`}
+  ${ME.isOwner?`<h3>Chat do trabalho</h3><p>Convide quem pode conversar com você no chat. Essa pessoa só vê o chat.</p>
+  <div class="row"><input id="cfgMail" type="email" placeholder="e-mail do Romeu" autocomplete="off"><button class="pri" id="cfgInv" type="button">Convidar</button></div><p id="cfgMsg" role="status"></p>`:''}
+  <h3>Conta</h3><p>${ME.email}</p>
+  <div class="row"><button id="cfgOut" type="button">Sair</button><button id="cfgClose" type="button">Fechar</button></div>`;
+  const box=document.getElementById('cfg');box.classList.add('on');
+  const close=()=>box.classList.remove('on');
+  box.onclick=e=>{if(e.target===box)close()};
+  document.getElementById('cfgClose').onclick=close;
+  document.getElementById('cfgOut').onclick=()=>signOut();
+  const sh=document.getElementById('cfgShare');
+  if(sh)sh.onclick=async()=>{const url=location.origin+location.pathname;if(navigator.share){try{await navigator.share({title:'Linha',url})}catch(e){}}else{try{await navigator.clipboard.writeText(url);sh.textContent='Endereço copiado'}catch(e){sh.textContent=url}}};
+  const inv=document.getElementById('cfgInv');
+  if(inv){(async()=>{const{data}=await SB.from('chat_members').select('email,name,user_id');if(data&&data.length){document.getElementById('cfgMsg').textContent=data.map(m=>m.name+' ('+m.email+')'+(m.user_id?' · já entrou':' · convidado')).join(' · ')}})();
+    inv.onclick=async()=>{const em=document.getElementById('cfgMail').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em)){document.getElementById('cfgMail').focus();return}
+      const{error}=await SB.from('chat_members').upsert({email:em,name:'Romeu'},{onConflict:'email'});
+      document.getElementById('cfgMsg').textContent=error?'Não consegui convidar: '+error.message:'Pronto! O Romeu cria a conta dele com '+em+' no mesmo endereço do app.'}}
+};
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+<script src="boot.js"></script>
+</body>
+</html>
