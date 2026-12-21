@@ -152,16 +152,20 @@ setTimeout(()=>ORD.forEach(frame),1200);
 window.LINKBUS.chatPing=()=>{const on=(btns.find(b=>b.getAttribute('aria-selected')==='true')||{}).dataset;if(!on||on.k!=='chat'||document.visibilityState!=='visible')document.getElementById('chatDot').classList.add('on')};
 btns.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.k==='chat'){document.getElementById('chatDot').classList.remove('on');try{frames.chat.contentWindow.__chatShown&&frames.chat.contentWindow.__chatShown()}catch(e){}}}));
 window.openCfg&&document.getElementById('gear').addEventListener('click',()=>openCfg(ME));
+window.openCfg4=()=>openCfg(ME);setTimeout(()=>window.installNudge&&installNudge(ME),2500);
 };
 </script>
 <script>
 window.openCfg=function(ME){
   const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const inst=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  const android=/Android/i.test(navigator.userAgent);
   const el=document.getElementById('cfgIn');
   el.innerHTML=`<h2 id="cfgT">Configurações do app</h2>
   <h3>Instalar no iPhone</h3>
-  ${inst?'<p class="ok">✓ O app já está instalado neste aparelho.</p>':`<p>O iPhone não deixa site nenhum se instalar sozinho, então são 3 toques:</p>
+  ${inst?'<p class="ok">✓ O app já está instalado neste aparelho.</p>':window.__bip?`<p>Este celular instala com um toque.</p><div class="row"><button class="pri" id="cfgBip" type="button">Instalar o app agora</button></div>`:android?`<p>No Android, pelo <b>Chrome</b>:</p>
+  <ol><li>Abra este endereço no <b>Chrome</b>.</li><li>Toque nos <b>3 pontinhos</b> (⋮) no canto de cima.</li><li>Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>) e confirme.</li></ol>
+  <div class="row"><button class="pri" id="cfgShare" type="button">Copiar o endereço do app</button></div>`:`<p>${iOS?'O iPhone não deixa site nenhum se instalar sozinho, então são 3 toques:':'No iPhone, pelo Safari:'}</p>
   <ol><li>Abra este endereço no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>.</li></ol>
   <div class="row"><button class="pri" id="cfgShare" type="button">${navigator.share?'Abrir o Compartilhar':'Copiar o endereço do app'}</button></div>`}
   ${ME.isOwner?`<h3>Chat do trabalho</h3><p>Convide quem pode conversar com você no chat. Essa pessoa só vê o chat.</p>
@@ -173,6 +177,8 @@ window.openCfg=function(ME){
   box.onclick=e=>{if(e.target===box)close()};
   document.getElementById('cfgClose').onclick=close;
   document.getElementById('cfgOut').onclick=()=>signOut();
+  const bp=document.getElementById('cfgBip');
+  if(bp)bp.onclick=async()=>{const e=window.__bip;if(!e)return;e.prompt();try{const r=await e.userChoice;if(r.outcome==='accepted'){window.__bip=null;bp.textContent='Instalado!'}}catch(x){}};
   const sh=document.getElementById('cfgShare');
   if(sh)sh.onclick=async()=>{const url=location.origin+location.pathname;if(navigator.share){try{await navigator.share({title:'Linha',url})}catch(e){}}else{try{await navigator.clipboard.writeText(url);sh.textContent='Endereço copiado'}catch(e){sh.textContent=url}}};
   const inv=document.getElementById('cfgInv');
@@ -182,6 +188,17 @@ window.openCfg=function(ME){
       document.getElementById('cfgMsg').textContent=error?'Não consegui convidar: '+error.message:'Pronto! O Romeu cria a conta dele com '+em+' no mesmo endereço do app.'}}
 };
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e});
+addEventListener('appinstalled',()=>{window.__bip=null;const b=document.getElementById('instB');b&&b.remove()});
+window.installNudge=function(ME){try{const inst=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;if(inst||localStorage.getItem('linha-inst-no'))return;
+  if(!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent))return;
+  const b=document.createElement('div');b.id='instB';b.setAttribute('role','status');
+  b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:80;background:#1E2A1F;color:#F2F1EA;border-radius:16px;padding:12px 12px 12px 14px;display:flex;align-items:center;gap:10px;font:14px/1.35 Inter,system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.2)';
+  b.innerHTML='<span style="flex:1">Instale o Linha no celular: abre em tela cheia, como um app.</span><button type="button" id="instGo" style="height:40px;border:0;border-radius:12px;background:#DCE5DA;color:#1E2A1F;font-weight:600;padding:0 12px">Instalar</button><button type="button" id="instNo" aria-label="Agora não" style="width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:#F2F1EA;font-size:16px">✕</button>';
+  document.body.appendChild(b);
+  document.getElementById('instGo').onclick=()=>{b.remove();openCfg(ME)};
+  document.getElementById('instNo').onclick=()=>{b.remove();try{localStorage.setItem('linha-inst-no','1')}catch(e){}};
+}catch(e){}};
 </script>
 <script src="boot.js"></script>
 </body>
