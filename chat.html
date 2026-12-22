@@ -76,6 +76,43 @@ textarea.box{width:100%;border-radius:14px;border:1px solid var(--line);backgrou
 .seg3{display:flex;gap:6px}
 .seg3 button{flex:1;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:13px}
 .seg3 button[aria-pressed=true]{background:var(--sage2);border-color:var(--sage);color:var(--sageD);font-weight:500}
+
+.q{display:block;border-left:3px solid var(--sage);background:rgba(63,90,71,.08);border-radius:8px;padding:5px 8px;margin:0 0 6px;font-size:12.5px;cursor:pointer;text-align:left;width:100%;border-top:0;border-right:0;border-bottom:0}
+.m.me .q{border-left-color:#CFDACB;background:rgba(255,255,255,.14);color:#F7F5EF}
+.q b{display:block;font-size:11.5px;font-weight:600;color:var(--sage)}
+.m.me .q b{color:#E3ECE0}
+.q span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pic{display:block;max-width:240px;width:100%;border-radius:12px;margin:-2px -4px 6px;background:var(--chip);min-height:120px;object-fit:cover;cursor:pointer}
+.m.hasPic{padding:6px 6px 8px}
+.m.hasPic p,.m.hasPic .tm{padding:0 6px}
+.doc{display:flex;align-items:center;gap:10px;background:rgba(63,90,71,.08);border-radius:12px;padding:9px 10px;margin-bottom:6px;text-decoration:none;color:inherit;min-width:200px;border:0;width:100%;text-align:left}
+.m.me .doc{background:rgba(255,255,255,.14);color:#F7F5EF}
+.doc .ic{width:36px;height:42px;border-radius:6px;background:var(--card);color:var(--sage);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.doc .nm{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rx{display:flex;gap:4px;margin:-4px 0 2px;position:relative;z-index:1}
+.rx.me{align-self:flex-end;margin-right:8px}.rx.them{align-self:flex-start;margin-left:8px}
+.rx button{min-height:26px;padding:0 8px;border-radius:13px;border:1px solid var(--line);background:var(--card);font-size:14px;display:inline-flex;align-items:center;gap:3px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.rx button.mine{border-color:var(--sage);background:var(--sage2)}
+.rx small{font-size:11px;color:var(--soft)}
+.m.flash{animation:fl 1.2s}
+@keyframes fl{0%,40%{box-shadow:0 0 0 3px var(--sage2)}100%{box-shadow:none}}
+#replyBar{display:flex;align-items:center;gap:10px;padding:8px 12px 0;background:var(--bg)}
+#replyBar .q{margin:0;flex:1;cursor:default}
+.emo{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:6px 8px}
+.emo button{width:46px;height:46px;border:0;background:transparent;border-radius:23px;font-size:26px;line-height:1}
+.emo button[aria-pressed=true]{background:var(--sage2)}
+.mact{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mact button{height:50px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;padding:0 16px;font-size:15px;display:flex;align-items:center;gap:12px}
+.mact button:last-child{border-bottom:0}
+.mact button.danger{color:#A03A1F}
+.prev{display:flex;align-items:center;gap:10px;padding:8px 12px 0}
+.prev img{width:56px;height:56px;border-radius:10px;object-fit:cover}
+.up{font-size:12px;color:var(--mute)}
+#viewer{position:fixed;inset:0;background:rgba(10,14,11,.92);z-index:70;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:16px}
+#viewer.on{display:flex}
+#viewer img{max-width:100%;max-height:80vh;border-radius:8px}
+#viewer .row{display:flex;gap:10px}
+#viewer a,#viewer button{height:44px;padding:0 16px;border-radius:12px;border:0;background:#F2F1EA;color:#1F2A22;font-size:14px;display:inline-flex;align-items:center;text-decoration:none}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#F7F5EF;padding:10px 14px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}
 #toast.on{opacity:1}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -105,9 +142,14 @@ textarea.box{width:100%;border-radius:14px;border:1px solid var(--line);backgrou
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55705C" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
   </button>
   <div id="msgs" role="log" aria-live="polite"></div>
+  <div id="replyBar" hidden><div class="q" id="replyQ"><b id="replyWho"></b><span id="replyTxt"></span></div><button class="ib" id="replyX" aria-label="Cancelar resposta">✕</button></div>
+  <div class="prev" id="attPrev" hidden><span id="attThumb"></span><span style="flex:1;display:flex;flex-direction:column;min-width:0"><span id="attName" style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><span class="up" id="attInfo"></span></span><button class="ib" id="attX" aria-label="Tirar anexo">✕</button></div>
+  <input type="file" id="fPic" accept="image/*" hidden>
+  <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+  <input type="file" id="fDoc" hidden>
   <footer>
-    <button class="round" id="plus" aria-label="Mais: nova tarefa ou passagem de turno">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F2A22" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    <button class="round" id="plus" aria-label="Anexar foto ou documento, nova tarefa ou passagem de turno">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#1F2A22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg>
     </button>
     <label style="flex:1;display:flex"><span class="sr">Mensagem</span><textarea id="inp" rows="1" placeholder="Mensagem"></textarea></label>
     <button class="send" id="send" aria-label="Enviar">
@@ -155,6 +197,7 @@ textarea.box{width:100%;border-radius:14px;border:1px solid var(--line);backgrou
 
 <div id="sheet" role="dialog" aria-modal="true"><div class="in" id="sheetIn"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="viewer" role="dialog" aria-modal="true" aria-label="Foto"><img id="vImg" alt=""><div class="row"><a id="vOpen" target="_blank" rel="noopener">Abrir / salvar</a><button id="vX" type="button">Fechar</button></div></div>
 
 <script>
 (function(){
@@ -181,37 +224,116 @@ $('goTasks').onclick=()=>{go('vTasks');drawTasks()};
 
 /* ---------- conversa ---------- */
 function scrollEnd(){const b=$('msgs');b.scrollTop=b.scrollHeight}
-function drawMsgs(){const b=$('msgs'),near=b.scrollHeight-b.scrollTop-b.clientHeight<120;let h='',lastDay='';
+const EMO=['❤️','👍','😂','😮','😢','🙏'];
+let R=[];let replyTo=null;let att=null;const URLS={};
+const nameOf=uid=>uid===ME.id?'Você':otherName;
+const fsz=n=>n>1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const extOf=n=>(String(n||'').split('.').pop()||'').slice(0,4).toUpperCase();
+function snippet(m){if(!m)return'Mensagem apagada';if(m.body)return m.body;if(m.attach_type&&m.attach_type.startsWith('image/'))return'📷 Foto';return'📄 '+(m.attach_name||'Documento')}
+async function signed(path){if(URLS[path]&&URLS[path].t>Date.now())return URLS[path].u;const{data}=await SB.storage.from('chat').createSignedUrl(path,3600);if(!data)return'';URLS[path]={u:data.signedUrl,t:Date.now()+3300e3};return data.signedUrl}
+function drawMsgs(){const b=$('msgs'),near=b.scrollHeight-b.scrollTop-b.clientHeight<160;let h='',lastDay='';
   if(!M.length)h='<p class="empty">Nenhuma mensagem ainda. Diga oi!</p>';
+  const byId={};M.forEach(m=>byId[m.id]=m);
   M.forEach((m,i)=>{const dl=dayL(m.created_at);if(dl!==lastDay){h+=`<span class="day">${esc(dl)}</span>`;lastDay=dl}
-    const mine=m.sender===ME.id;const last=i===M.length-1;
-    h+=`<div class="m ${mine?'me':'them'}${m.pinned?' pinned':''}" data-id="${m.id}"><p>${esc(m.body)}</p><span class="tm">${hm(m.created_at)}${mine?(m.read_at?' · lida':' · entregue'):''}</span></div>`;
+    const mine=m.sender===ME.id,isPic=m.attach_path&&(m.attach_type||'').startsWith('image/');
+    let inner='';
+    if(m.reply_to){const o=byId[m.reply_to];inner+=`<button class="q" data-jump="${m.reply_to}" type="button"><b>${esc(o?nameOf(o.sender):'')}</b><span>${esc(snippet(o))}</span></button>`}
+    if(isPic)inner+=`<img class="pic" data-path="${esc(m.attach_path)}" alt="Foto enviada por ${esc(nameOf(m.sender))}">`;
+    else if(m.attach_path)inner+=`<button class="doc" type="button" data-file="${esc(m.attach_path)}"><span class="ic">${esc(extOf(m.attach_name)||'DOC')}</span><span style="display:flex;flex-direction:column;min-width:0"><span class="nm">${esc(m.attach_name||'Documento')}</span><span class="up" style="${mine?'color:#CFDACB':''}">${m.attach_size?fsz(m.attach_size):''} · toque para abrir</span></span></button>`;
+    if(m.body)inner+=`<p>${esc(m.body)}</p>`;
+    h+=`<div class="m ${mine?'me':'them'}${m.pinned?' pinned':''}${isPic?' hasPic':''}" data-id="${m.id}" tabindex="0" role="button" aria-label="Mensagem de ${esc(nameOf(m.sender))}. Toque para responder, reagir e mais opções">${inner}<span class="tm">${hm(m.created_at)}${mine?(m.read_at?' · lida':' · entregue'):''}</span></div>`;
+    const rs=R.filter(r=>r.message_id===m.id);
+    if(rs.length){const g={};rs.forEach(r=>{(g[r.emoji]=g[r.emoji]||[]).push(r.user_id)});
+      h+=`<div class="rx ${mine?'me':'them'}">${Object.entries(g).map(([e,us])=>`<button type="button" data-react="${m.id}" data-emo="${e}" class="${us.includes(ME.id)?'mine':''}" aria-label="${e} de ${us.map(nameOf).join(' e ')}">${e}${us.length>1?'<small>'+us.length+'</small>':''}</button>`).join('')}</div>`}
     const tk=T.find(t=>t.from_message===m.id);
-    if(tk)h+=`<div class="tcard"><span class="ck" aria-hidden="true" style="${tk.done?'background:#3F5A47':''}">${tk.done?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F7F5EF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>':''}</span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:13px;font-weight:500">${esc(tk.title)}</span><span class="sub" style="font-size:11px">${tk.done?'Feita':'Tarefa'}${tk.due_at?' · '+new Date(tk.due_at).toLocaleString('pt-BR',{weekday:'short',hour:'2-digit',minute:'2-digit'}):''}</span></span><span class="tag ${tk.who}">${esc(label(tk.who))}</span></div>`;
-    else if(last||m._open)h+=`<div class="acts ${mine?'me':''}"><button class="chipb pri" data-task="${m.id}">+ Virar tarefa</button><button class="chipb" data-pin="${m.id}">${m.pinned?'Desafixar':'Fixar'}</button></div>`});
+    if(tk)h+=`<div class="tcard"><span class="ck" aria-hidden="true" style="${tk.done?'background:#3F5A47':''}">${tk.done?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F7F5EF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>':''}</span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:13px;font-weight:500">${esc(tk.title)}</span><span class="sub" style="font-size:11px">${tk.done?'Feita':'Tarefa'}${tk.due_at?' · '+new Date(tk.due_at).toLocaleString('pt-BR',{weekday:'short',hour:'2-digit',minute:'2-digit'}):''}</span></span><span class="tag ${tk.who}">${esc(label(tk.who))}</span></div>`});
   h+='<div class="typing" id="typing" aria-label="digitando"><span></span><span></span><span></span></div>';
-  b.innerHTML=h;if(near||!b._init){b._init=1;scrollEnd()}
+  b.innerHTML=h;
+  b.querySelectorAll('img.pic').forEach(async im=>{const u=await signed(im.dataset.path);if(u){im.src=u;im.onload=()=>{if(near)scrollEnd()}}});
+  if(near||!b._init){b._init=1;scrollEnd()}
   const pin=[...M].reverse().find(m=>m.pinned),ho=H[0];
   const pb=$('pinBar');
   if(ho&&!ho.ack_at&&ho.author!==ME.id){pb.hidden=false;$('pinK').textContent='Passagem de turno · nova';$('pinT').textContent=ho.body.split('\n')[0];pb.onclick=()=>go('vTurno')}
-  else if(pin){pb.hidden=false;$('pinK').textContent='Fixado';$('pinT').textContent=pin.body;pb.onclick=()=>{const e=document.querySelector(`.m[data-id="${pin.id}"]`);if(e)e.scrollIntoView({block:'center'})}}
+  else if(pin){pb.hidden=false;$('pinK').textContent='Fixado';$('pinT').textContent=snippet(pin);pb.onclick=()=>jump(pin.id)}
   else if(ho){pb.hidden=false;$('pinK').textContent='Passagem de turno';$('pinT').textContent=ho.body.split('\n')[0];pb.onclick=()=>go('vTurno')}
   else pb.hidden=true;
   markRead()}
-$('msgs').addEventListener('click',e=>{const t=e.target.closest('[data-task]'),p=e.target.closest('[data-pin]'),m=e.target.closest('.m');
-  if(t){const msg=M.find(x=>x.id==+t.dataset.task);taskSheet({title:msg.body.slice(0,300),from:msg.id});return}
-  if(p){const msg=M.find(x=>x.id==+p.dataset.pin);SB.from('messages').update({pinned:!msg.pinned}).eq('id',msg.id).then(({error})=>error&&toast('Não consegui fixar.'));return}
-  if(m){const msg=M.find(x=>x.id==+m.dataset.id);if(msg&&!T.some(t=>t.from_message===msg.id)){M.forEach(x=>{if(x!==msg)x._open=false});msg._open=!msg._open;drawMsgs()}}});
+function jump(id){const e=document.querySelector(`.m[data-id="${id}"]`);if(!e){toast('Mensagem antiga demais para mostrar');return}e.scrollIntoView({block:'center',behavior:'smooth'});e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')}
+async function react(id,emo){const cur=R.find(r=>r.message_id===id&&r.user_id===ME.id);
+  if(cur&&cur.emoji===emo){R=R.filter(r=>r!==cur);drawMsgs();await SB.from('reactions').delete().eq('message_id',id).eq('user_id',ME.id)}
+  else{R=R.filter(r=>r!==cur);R.push({message_id:id,user_id:ME.id,emoji:emo});drawMsgs();const{error}=await SB.from('reactions').upsert({message_id:id,user_id:ME.id,emoji:emo},{onConflict:'message_id,user_id'});if(error)toast('Não consegui reagir.')}}
+function setReply(m){replyTo=m;$('replyBar').hidden=!m;if(m){$('replyWho').textContent=m.sender===ME.id?'Você':otherName;$('replyTxt').textContent=snippet(m);inp.focus()}}
+$('replyX').onclick=()=>setReply(null);
+function msgMenu(m){const mine=m.sender===ME.id,mineR=(R.find(r=>r.message_id===m.id&&r.user_id===ME.id)||{}).emoji,hasTask=T.some(t=>t.from_message===m.id);
+  openSheet(`<div class="emo" role="group" aria-label="Reagir">${EMO.map(e=>`<button type="button" data-e="${e}" aria-pressed="${mineR===e}" aria-label="Reagir com ${e}">${e}</button>`).join('')}</div>
+  <div class="mact">
+    <button type="button" id="aR">↩︎ Responder</button>
+    ${m.body?'<button type="button" id="aC">⧉ Copiar texto</button>':''}
+    ${m.attach_path?'<button type="button" id="aO">⤓ Abrir / salvar anexo</button>':''}
+    <button type="button" id="aP">📌 ${m.pinned?'Desafixar':'Fixar'}</button>
+    ${hasTask?'':'<button type="button" id="aT">✓ Virar tarefa</button>'}
+    ${mine?'<button type="button" id="aD" class="danger">🗑 Apagar mensagem</button>':''}
+  </div><button class="sec" id="aX" style="flex:none" type="button">Cancelar</button>`,()=>{
+    $('sheetIn').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{closeSheet();react(m.id,b.dataset.e)});
+    $('aR').onclick=()=>{closeSheet();setReply(m)};
+    if($('aC'))$('aC').onclick=async()=>{closeSheet();try{await navigator.clipboard.writeText(m.body);toast('Texto copiado')}catch(e){toast('Não deu para copiar')}};
+    if($('aO'))$('aO').onclick=()=>{closeSheet();openFile(m.attach_path,m.attach_type)};
+    $('aP').onclick=async()=>{closeSheet();const{error}=await SB.from('messages').update({pinned:!m.pinned}).eq('id',m.id);if(error)toast('Não consegui fixar.')};
+    if($('aT'))$('aT').onclick=()=>taskSheet({title:(m.body||snippet(m)).slice(0,300),from:m.id});
+    if($('aD'))$('aD').onclick=async()=>{if(!confirm('Apagar esta mensagem para vocês dois?'))return;closeSheet();const{error}=await SB.from('messages').delete().eq('id',m.id);if(error){toast('Não consegui apagar.');return}if(m.attach_path)SB.storage.from('chat').remove([m.attach_path])};
+    $('aX').onclick=closeSheet})}
+async function openFile(path,type){const u=await signed(path);if(!u){toast('Não consegui abrir o arquivo.');return}
+  if((type||'').startsWith('image/')){$('vImg').src=u;$('vOpen').href=u;$('viewer').classList.add('on')}else window.open(u,'_blank','noopener')}
+$('vX').onclick=()=>$('viewer').classList.remove('on');
+$('viewer').onclick=e=>{if(e.target.id==='viewer')$('viewer').classList.remove('on')};
+$('msgs').addEventListener('click',e=>{if(e.target.closest('.rx [data-react]')){const b=e.target.closest('[data-react]');react(+b.dataset.react,b.dataset.emo);return}
+  const j=e.target.closest('[data-jump]');if(j){e.stopPropagation();jump(+j.dataset.jump);return}
+  const im=e.target.closest('img.pic');if(im){openFile(im.dataset.path,'image/');return}
+  const f=e.target.closest('[data-file]');if(f){const m=M.find(x=>x.attach_path===f.dataset.file);openFile(f.dataset.file,m&&m.attach_type);return}
+  const m=e.target.closest('.m');if(m){const msg=M.find(x=>x.id==+m.dataset.id);if(msg)msgMenu(msg)}});
+$('msgs').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('m')){const msg=M.find(x=>x.id==+e.target.dataset.id);if(msg)msgMenu(msg)}});
+/* arrastar a mensagem para a direita = responder (como no WhatsApp) */
+(()=>{let sx=0,sy=0,el=null,dx=0;const box=$('msgs');
+  box.addEventListener('touchstart',e=>{const m=e.target.closest('.m');if(!m)return;el=m;sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0},{passive:true});
+  box.addEventListener('touchmove',e=>{if(!el)return;dx=e.touches[0].clientX-sx;const dy=Math.abs(e.touches[0].clientY-sy);if(dy>30){el.style.transform='';el=null;return}if(dx>0)el.style.transform=`translateX(${Math.min(dx,80)}px)`},{passive:true});
+  box.addEventListener('touchend',()=>{if(!el)return;const m=el;m.style.transition='transform .15s';m.style.transform='';setTimeout(()=>m.style.transition='',160);if(dx>60){const msg=M.find(x=>x.id==+m.dataset.id);if(msg)setReply(msg)}el=null},{passive:true})})();
 async function markRead(){if(document.visibilityState!=='visible'||!$('vChat').classList.contains('on'))return;const ids=M.filter(m=>m.sender!==ME.id&&!m.read_at).map(m=>m.id);if(ids.length)await SB.from('messages').update({read_at:new Date().toISOString()}).in('id',ids)}
 document.addEventListener('visibilitychange',markRead);
 const inp=$('inp');
 inp.addEventListener('input',()=>{inp.style.height='auto';inp.style.height=Math.min(140,inp.scrollHeight)+'px';typingPing()});
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!/iPhone|iPad|Android/i.test(navigator.userAgent)){e.preventDefault();send()}});
 $('send').onclick=send;
-async function send(){const body=inp.value.trim();if(!body)return;inp.value='';inp.style.height='auto';
-  const{error}=await SB.from('messages').insert({body,sender_name:ME.name});if(error){inp.value=body;toast('Não enviou. Confira a internet.')}}
-$('plus').onclick=()=>openSheet(`<h2 style="margin:0;font-size:17px;font-weight:500">O que você quer fazer?</h2>
-  <button class="primary" id="sT">Nova tarefa</button><button class="sec" id="sH" style="flex:none">Passagem de turno</button><button class="sec" id="sX" style="flex:none">Cancelar</button>`,()=>{$('sT').onclick=()=>taskSheet({});$('sH').onclick=()=>{closeSheet();go('vTurno')};$('sX').onclick=closeSheet});
+/* anexos */
+async function shrink(file){if(!/^image\/(jpeg|png|webp|heic|heif)/i.test(file.type)||file.size<350000)return file;
+  try{const bmp=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));return bl?new File([bl],(file.name||'foto').replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):file}catch(e){return file}}
+async function pick(file){if(!file)return;if(file.size>25*1048576){toast('Arquivo grande demais (máx. 25 MB).');return}
+  const f=(file.type||'').startsWith('image/')?await shrink(file):file;att=f;
+  $('attPrev').hidden=false;$('attName').textContent=f.type.startsWith('image/')?'Foto':(f.name||'Documento');$('attInfo').textContent=fsz(f.size)+' · escreva uma legenda se quiser';
+  $('attThumb').innerHTML=f.type.startsWith('image/')?`<img src="${URL.createObjectURL(f)}" alt="">`:`<span class="doc" style="min-width:0;margin:0;padding:6px"><span class="ic">${esc(extOf(f.name)||'DOC')}</span></span>`;inp.focus()}
+['fPic','fCam','fDoc'].forEach(id=>$(id).addEventListener('change',e=>{pick(e.target.files[0]);e.target.value=''}));
+$('attX').onclick=()=>{att=null;$('attPrev').hidden=true};
+let sending=false;
+async function send(){const body=inp.value.trim();if((!body&&!att)||sending)return;sending=true;$('send').disabled=true;
+  try{let extra={};
+    if(att){$('attInfo').textContent='Enviando…';const safe=(att.name||'arquivo').normalize('NFD').replace(/[^\w.\-]+/g,'_').slice(-80);const path=`${ME.id}/${Date.now()}-${safe}`;
+      const{error:ue}=await SB.storage.from('chat').upload(path,att,{contentType:att.type||'application/octet-stream',upsert:false});
+      if(ue){toast('O anexo não subiu. Confira a internet.');$('attInfo').textContent=fsz(att.size);return}
+      extra={attach_path:path,attach_name:att.name||'arquivo',attach_type:att.type||'application/octet-stream',attach_size:att.size}}
+    const row={body,sender_name:ME.name,...extra};if(replyTo)row.reply_to=replyTo.id;const{error}=await SB.from('messages').insert(row);
+    if(error){toast('Não enviou. Confira a internet.');return}
+    inp.value='';inp.style.height='auto';setReply(null);att=null;$('attPrev').hidden=true}
+  finally{sending=false;$('send').disabled=false}}
+$('plus').onclick=()=>openSheet(`<h2 style="margin:0;font-size:17px;font-weight:500">Anexar ou criar</h2>
+  <div class="mact">
+    <button type="button" id="sP">🖼 Foto da galeria</button>
+    <button type="button" id="sC">📷 Tirar foto</button>
+    <button type="button" id="sD">📄 Documento</button>
+    <button type="button" id="sT">✓ Nova tarefa</button>
+    <button type="button" id="sH">⇄ Passagem de turno</button>
+  </div><button class="sec" id="sX" style="flex:none" type="button">Cancelar</button>`,()=>{
+  $('sP').onclick=()=>{closeSheet();$('fPic').click()};$('sC').onclick=()=>{closeSheet();$('fCam').click()};$('sD').onclick=()=>{closeSheet();$('fDoc').click()};
+  $('sT').onclick=()=>taskSheet({});$('sH').onclick=()=>{closeSheet();go('vTurno')};$('sX').onclick=closeSheet});
 
 /* ---------- digitando (tempo real, sem gravar) ---------- */
 const room=SB.channel('sala',{config:{broadcast:{self:false}}});
@@ -266,19 +388,22 @@ $('hTasks').onclick=async()=>{const L=$('hText').value.split('\n').map(s=>s.repl
 function openSheet(html,after){$('sheetIn').innerHTML=html;$('sheet').classList.add('on');after&&after();const f=$('sheetIn').querySelector('input,button');f&&f.focus()}
 function closeSheet(){$('sheet').classList.remove('on')}
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();$('viewer').classList.remove('on')}});
 
 /* ---------- dados + tempo real ---------- */
 async function loadAll(){const[a,b,c]=await Promise.all([
   SB.from('messages').select('*').order('created_at',{ascending:false}).limit(300),
   SB.from('tasks').select('*').order('created_at',{ascending:false}).limit(300),
   SB.from('handoffs').select('*').order('created_at',{ascending:false}).limit(30)]);
-  M=(a.data||[]).reverse();T=b.data||[];H=c.data||[];drawAll()}
+  M=(a.data||[]).reverse();T=b.data||[];H=c.data||[];
+  if(M.length){const{data:rx}=await SB.from('reactions').select('message_id,user_id,emoji').gte('message_id',M[0].id);R=rx||[]}
+  drawAll()}
 function drawAll(){drawMsgs();drawTasks();drawTurno()}
 let pend=null;const later=()=>{clearTimeout(pend);pend=setTimeout(loadAll,150)};
 SB.channel('chat-db').on('postgres_changes',{event:'*',schema:'public',table:'messages'},p=>{later();if(p.eventType==='INSERT'&&p.new.sender!==ME.id)P.LINKBUS&&P.LINKBUS.chatPing&&P.LINKBUS.chatPing(p.new)})
   .on('postgres_changes',{event:'*',schema:'public',table:'tasks'},later)
-  .on('postgres_changes',{event:'*',schema:'public',table:'handoffs'},later).subscribe();
+  .on('postgres_changes',{event:'*',schema:'public',table:'handoffs'},later)
+  .on('postgres_changes',{event:'*',schema:'public',table:'reactions'},later).subscribe();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadAll()});
 window.__chatShown=()=>{markRead();scrollEnd()};
 loadAll();
