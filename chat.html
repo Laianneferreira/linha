@@ -130,6 +130,30 @@ textarea.box{width:100%;border-radius:14px;border:1px solid var(--line);backgrou
 #viewer img{max-width:100%;max-height:80vh;border-radius:8px}
 #viewer .row{display:flex;gap:10px}
 #viewer a,#viewer button{height:44px;padding:0 16px;border-radius:12px;border:0;background:#F2F1EA;color:#1F2A22;font-size:14px;display:inline-flex;align-items:center;text-decoration:none}
+
+.tk{margin:10px 14px 0;background:var(--card);border:1px solid #C9D6C6;border-radius:16px;overflow:hidden;flex-shrink:0}
+.tkh{display:flex;align-items:center;gap:8px;padding:8px 8px 6px 12px}
+.tkh #tkTitle{font-size:12px;font-weight:600;color:var(--sage);text-transform:uppercase;letter-spacing:.06em;flex:1}
+.tkc{width:36px;height:36px;border:0;background:transparent;border-radius:18px;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .2s}
+.tk.closed .tkc{transform:rotate(180deg)}
+.tk.closed #tkList,.tk.closed .tkf{display:none}
+.tkr{display:flex;align-items:center;gap:10px;padding:7px 12px;border-top:1px solid #EEECE4;transition:opacity .3s,transform .3s}
+.tkr.bye{opacity:0;transform:translateX(30px)}
+.tkr .ck{width:26px;height:26px}
+.tkr .tt{font-size:14px;font-weight:400;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkr .hr{font-size:12px;color:var(--mute);white-space:nowrap}
+.tkr .hr.late{color:#B5502E;font-weight:600}
+.tkr .hr.soon{color:#9A6A1E;font-weight:500}
+.tkmore{display:block;width:100%;border:0;border-top:1px solid #EEECE4;background:transparent;padding:7px 12px;font-size:12px;color:var(--mute);text-align:left}
+.tkf{display:flex;border-top:1px solid #EEECE4}
+.tkf button{flex:1;height:40px;border:0;background:transparent;font-size:13px;color:var(--sage);font-weight:500}
+.tkf button+button{border-left:1px solid #EEECE4;font-weight:400}
+.sys{align-self:center;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sageD);background:var(--sage2);padding:6px 12px;border-radius:12px;max-width:90%;text-align:center}
+.sys.done{color:var(--soft);background:#EEECE4}
+.sys.clr{color:var(--soft);background:#EEECE4}
+.warnbox svg{flex-shrink:0}
+.warnbox{display:flex;align-items:center;gap:10px;background:var(--sage2);border-radius:14px;padding:12px;font-size:14px;color:var(--sageD);line-height:1.4}
+.danger-b{height:50px;border-radius:16px;border:0;background:#A03A1F;color:#fff;font-size:15px;font-weight:500}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#F7F5EF;padding:10px 14px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}
 #toast.on{opacity:1}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -148,11 +172,18 @@ textarea.box{width:100%;border-radius:14px;border:1px solid var(--line);backgrou
       <span class="sub" id="presence">trabalho</span>
     </div>
     <button class="ib" id="cfgBtn" aria-label="Configurações e instalar o app" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#55705C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
-    <button class="ib fill" id="goTasks" aria-label="Tarefas de nós dois">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B4032" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
+    <button class="ib" id="more" aria-label="Mais opções da conversa">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#1F2A22" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
       <span class="badge" id="tBadge" hidden>0</span>
     </button>
   </header>
+  <section class="tk" id="tkCard" aria-label="Tarefas fixadas" hidden>
+    <div class="tkh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3F5A47" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
+      <span id="tkTitle">Tarefas</span>
+      <button class="tkc" id="tkToggle" aria-expanded="true" aria-label="Recolher tarefas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55705C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg></button></div>
+    <div id="tkList"></div>
+    <div class="tkf" id="tkFoot"><button id="tkNew" type="button">+ Nova tarefa</button><button id="tkAll" type="button">Ver todas</button></div>
+  </section>
   <button class="pin" id="pinBar" hidden>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3F5A47" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76V6h6v4.76l2 3.24H7z"/><path d="M8 2h8"/></svg>
     <span style="flex:1;display:flex;flex-direction:column"><span class="k" id="pinK">Fixado</span><span class="t" id="pinT"></span></span>
@@ -233,7 +264,43 @@ const hm=d=>new Date(d).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-dig
 const dayL=d=>{const x=new Date(d),t=new Date();const y=new Date();y.setDate(t.getDate()-1);if(x.toDateString()===t.toDateString())return'Hoje';if(x.toDateString()===y.toDateString())return'Ontem';return x.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})};
 function go(v){['vChat','vTasks','vTurno'].forEach(id=>$(id).classList.toggle('on',id===v));if(v==='vChat')setTimeout(scrollEnd,30);if(v==='vTurno')ackSeen()}
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>go('vChat'));
-$('goTasks').onclick=()=>{go('vTasks');drawTasks()};
+$('more').onclick=()=>openSheet(`<h2 style="margin:0;font-size:17px;font-weight:500">Conversa</h2>
+  <div class="mact">
+    <button type="button" id="mT">✓ Todas as tarefas</button>
+    <button type="button" id="mH">⇄ Passagem de turno</button>
+    <button type="button" id="mD" class="danger">🗑 Apagar conversa</button>
+  </div><button class="sec" id="mX" style="flex:none" type="button">Cancelar</button>`,()=>{
+  $('mT').onclick=()=>{closeSheet();go('vTasks');drawTasks()};$('mH').onclick=()=>{closeSheet();go('vTurno')};$('mD').onclick=clearAsk;$('mX').onclick=closeSheet});
+function clearAsk(){const n=T.filter(t=>!t.done).length;
+  openSheet(`<h2 style="margin:0;font-size:18px;font-weight:500">Apagar a conversa?</h2>
+  <p style="margin:0;font-size:14px;line-height:1.45;color:#3F4A41">Todas as mensagens, fotos e documentos somem para você e para ${ME.isOwner?'o ':'a '}${esc(otherName)}.</p>
+  <div class="warnbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B4032" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span><b style="font-weight:600">${n===1?'A tarefa continua ativa':n?'As '+n+' tarefas continuam ativas':'As tarefas continuam'}</b>, com horário, e a passagem de turno também fica.</span></div>
+  <button class="danger-b" id="cY" type="button">Apagar conversa</button><button class="sec" id="cN" style="flex:none" type="button">Cancelar</button>`,()=>{
+    $('cN').onclick=closeSheet;
+    $('cY').onclick=async()=>{const b=$('cY');b.disabled=true;b.textContent='Apagando…';
+      const paths=M.filter(m=>m.attach_path).map(m=>m.attach_path);
+      if(paths.length){try{await SB.storage.from('chat').remove(paths)}catch(e){}}
+      const{error}=await SB.rpc('clear_chat');
+      if(error){b.disabled=false;b.textContent='Apagar conversa';toast('Não consegui apagar. Confira a internet.');return}
+      await sysMsg(`${ME.name} apagou a conversa`,'clr');closeSheet();M=[];R=[];await loadAll();toast('Conversa apagada. As tarefas continuam.')}})}
+async function sysMsg(text,kind){try{await SB.from('messages').insert({body:text,sender_name:ME.name,kind:'sys:'+(kind||'info')})}catch(e){}}
+const hmDue=d=>{const x=new Date(d),t=new Date();const same=x.toDateString()===t.toDateString();const tm=x.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});if(same)return tm;const y=new Date();y.setDate(t.getDate()+1);if(x.toDateString()===y.toDateString())return'amanhã '+tm;return x.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+tm};
+let tkOpen=true;try{tkOpen=localStorage.getItem('linha-tk')!=='0'}catch(e){}
+function drawTk(){const card=$('tkCard');const open=T.filter(t=>!t.done).sort((a,b)=>(a.due_at||'9')<(b.due_at||'9')?-1:1);
+  card.hidden=false;card.classList.toggle('closed',!tkOpen);$('tkToggle').setAttribute('aria-expanded',String(tkOpen));$('tkToggle').setAttribute('aria-label',tkOpen?'Recolher tarefas':'Mostrar tarefas');
+  $('tkTitle').textContent=open.length?('Tarefas · '+open.length+(open.length===1?' pendente':' pendentes')):'Tarefas · tudo em dia';
+  const now=Date.now(),MAX=4;
+  $('tkList').innerHTML=open.slice(0,MAX).map(t=>{const due=t.due_at?new Date(t.due_at).getTime():0;const cls=due&&due<now?'late':(due&&due-now<3600e3?'soon':'');
+    return`<div class="tkr" data-tk="${t.id}"><button class="ck" data-tdone="${t.id}" aria-label="Marcar ${esc(t.title)} como feita"></button><span class="tt">${esc(t.title)}</span><span class="hr ${cls}">${t.due_at?(cls==='late'?'atrasada · ':'')+hmDue(t.due_at):'sem hora'}</span><span class="tag ${t.who}">${esc(label(t.who)==='Nós dois'?'Nós':label(t.who))}</span></div>`}).join('')+(open.length>MAX?`<button class="tkmore" id="tkMore" type="button">+ ${open.length-MAX} ${open.length-MAX===1?'tarefa':'tarefas'} · ver todas</button>`:'');
+  const mm=$('tkMore');if(mm)mm.onclick=()=>{go('vTasks');drawTasks()}}
+$('tkToggle').onclick=()=>{tkOpen=!tkOpen;try{localStorage.setItem('linha-tk',tkOpen?'1':'0')}catch(e){}drawTk()};
+$('tkNew').onclick=()=>taskSheet({});
+$('tkAll').onclick=()=>{go('vTasks');drawTasks()};
+async function doneTask(t,done){const{error}=await SB.from('tasks').update({done,done_by:done?ME.name:null,done_at:done?new Date().toISOString():null}).eq('id',t.id);
+  if(error){toast('Não consegui marcar.');return}if(done)sysMsg(`${ME.name} concluiu "${t.title.slice(0,120)}"`,'done')}
+$('tkList').addEventListener('click',e=>{const b=e.target.closest('[data-tdone]');if(!b)return;const t=T.find(x=>x.id==+b.dataset.tdone);if(!t)return;
+  b.style.background='#3F5A47';b.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F7F5EF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+  const row=b.closest('.tkr');setTimeout(()=>row&&row.classList.add('bye'),250);setTimeout(()=>doneTask(t,true),550)});
 
 /* ---------- nomes ---------- */
 (async()=>{if(ME.isOwner){const{data}=await SB.from('chat_members').select('name').limit(1);if(data&&data[0])otherName=data[0].name}
@@ -254,6 +321,8 @@ function drawMsgs(){const b=$('msgs'),near=b.scrollHeight-b.scrollTop-b.clientHe
   const byId={};ALL.forEach(m=>byId[m.id]=m);
   const typingOn=!!($('typing')&&$('typing').classList.contains('on'));
   ALL.forEach((m,i)=>{const isNew=seenInit&&!SEEN.has(m.id);SEEN.add(m.id);const dl=dayL(m.created_at);if(dl!==lastDay){h+=`<span class="day">${esc(dl)}</span>`;lastDay=dl}
+    if((m.kind||'').startsWith('sys')){const k=(m.kind||'').split(':')[1]||'';let txt=m.body;if(m.sender===ME.id&&txt.startsWith(ME.name+' '))txt='Você '+txt.slice(ME.name.length+1);
+      h+=`<div class="sys ${k==='done'?'done':k==='clr'?'clr':''}${isNew?' pop them':''}" role="note">${k==='done'?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>':k==='task'?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/></svg>':''}<span>${esc(txt)} · ${hm(m.created_at)}</span></div>`;return}
     const mine=m.sender===ME.id,isPic=m.attach_path&&(m.attach_type||'').startsWith('image/');
     let inner='';
     if(m.reply_to){const o=byId[m.reply_to];inner+=`<button class="q" data-jump="${m.reply_to}" type="button"><b>${esc(o?nameOf(o.sender):'')}</b><span>${esc(snippet(o))}</span></button>`}
@@ -377,9 +446,9 @@ function drawTasks(){const open=T.filter(t=>!t.done),today=new Date().toDateStri
     ${t.done?'':`<span class="tag ${t.who}">${esc(label(t.who))}</span>`}<button class="del" data-del="${t.id}" aria-label="Apagar tarefa">✕</button></div>`;
   const o=open.filter(F).sort((a,b)=>(a.due_at||'9')<(b.due_at||'9')?-1:1),d=T.filter(t=>t.done&&F(t)&&t.done_at&&new Date(t.done_at).toDateString()===today);
   $('tList').innerHTML=(o.length?'<h2>Pendentes</h2>'+o.map(row).join(''):'<p class="empty">Nada pendente aqui.</p>')+(d.length?'<h2>Feitas hoje</h2>'+d.map(row).join(''):'');
-  const n=open.filter(t=>t.who===meKey||t.who==='nos').length;$('tBadge').hidden=!n;$('tBadge').textContent=n}
+  const n=open.filter(t=>(t.who===meKey||t.who==='nos')&&t.due_at&&new Date(t.due_at).getTime()<Date.now()).length;$('tBadge').hidden=!n;$('tBadge').textContent=n;drawTk()}
 $('tList').addEventListener('click',async e=>{const d=e.target.closest('[data-done]'),x=e.target.closest('[data-del]');
-  if(d){const t=T.find(y=>y.id==+d.dataset.done);const done=!t.done;await SB.from('tasks').update({done,done_by:done?ME.name:null,done_at:done?new Date().toISOString():null}).eq('id',t.id)}
+  if(d){const t=T.find(y=>y.id==+d.dataset.done);await doneTask(t,!t.done)}
   if(x){if(!confirm('Apagar esta tarefa?'))return;await SB.from('tasks').delete().eq('id',+x.dataset.del)}});
 $('newTask').onclick=()=>taskSheet({});
 function taskSheet({title='',from=null}){let who='nos';
@@ -392,8 +461,11 @@ function taskSheet({title='',from=null}){let who='nos';
     $('tWho').onclick=e=>{const b=e.target.closest('button');if(!b)return;who=b.dataset.w;[...$('tWho').children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
     $('tCancel').onclick=closeSheet;
     $('tSave').onclick=async()=>{const t=$('tTitle').value.trim();if(!t){$('tTitle').focus();return}const dv=$('tDue').value;
-      const{error}=await SB.from('tasks').insert({title:t,who,due_at:dv?new Date(dv).toISOString():null,from_message:from});
-      if(error){toast('Não consegui criar a tarefa.');return}closeSheet();toast('Tarefa criada')}})}
+      const due=dv?new Date(dv).toISOString():null;
+      const{error}=await SB.from('tasks').insert({title:t,who,due_at:due,from_message:from});
+      if(error){toast('Não consegui criar a tarefa.');return}closeSheet();
+      const quem=who==='nos'?' para vocês dois':(who===meKey?'':' para '+(who==='romeu'?'o Romeu':'a Laianne'));
+      sysMsg(`${ME.name} agendou "${t.slice(0,120)}"${quem}${due?' · '+hmDue(due):''}`,'task')}})}
 
 /* ---------- passagem de turno ---------- */
 function drawTurno(){$('hList').innerHTML=H.length?H.slice(0,10).map((h,i)=>{const mine=h.author===ME.id;
@@ -430,6 +502,7 @@ SB.channel('chat-db').on('postgres_changes',{event:'*',schema:'public',table:'me
   .on('postgres_changes',{event:'*',schema:'public',table:'reactions'},later).subscribe();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadAll()});
 window.__chatShown=()=>{markRead();scrollEnd()};
+setInterval(()=>{if(document.visibilityState==='visible')drawTk()},60000);
 loadAll();
 })();
 </script>
