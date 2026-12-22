@@ -154,6 +154,19 @@ textarea.box{width:100%;border-radius:14px;border:1px solid var(--line);backgrou
 .warnbox svg{flex-shrink:0}
 .warnbox{display:flex;align-items:center;gap:10px;background:var(--sage2);border-radius:14px;padding:12px;font-size:14px;color:var(--sageD);line-height:1.4}
 .danger-b{height:50px;border-radius:16px;border:0;background:#A03A1F;color:#fff;font-size:15px;font-weight:500}
+
+.pnudge{margin:10px 14px 0;display:flex;align-items:center;gap:8px;background:#1F2A22;color:#F3F1EA;border-radius:14px;padding:8px 8px 8px 12px;font-size:13px;line-height:1.35}
+.pnudge span{flex:1}
+.pnudge button{height:36px;border:0;border-radius:10px;background:var(--sage2);color:var(--ink);font-weight:600;padding:0 12px}
+.pnudge button.x{background:transparent;color:#F3F1EA;width:36px;padding:0}
+.tkpend{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-top:1px solid #EEECE4;background:#F8F7F2;height:40px;padding:0 12px;font-size:13px;color:var(--sageD);font-weight:500}
+.pend{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:3px}
+.pend .t{font-size:14px;font-weight:500}
+.pend .pm{font-size:12px;color:var(--mute)}
+.pend .pm.late{color:#B5502E;font-weight:600}
+.pend ul{margin:4px 0 0;padding-left:18px;font-size:13px;color:#3F4A41}
+.pdot{display:inline-block;width:7px;height:7px;border-radius:4px;margin-right:6px;vertical-align:middle;background:#C9D6C6}
+.pdot.alta{background:#B5502E}.pdot.media{background:#C99A3A}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#F7F5EF;padding:10px 14px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw}
 #toast.on{opacity:1}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -177,12 +190,14 @@ textarea.box{width:100%;border-radius:14px;border:1px solid var(--line);backgrou
       <span class="badge" id="tBadge" hidden>0</span>
     </button>
   </header>
+  <div class="pnudge" id="pNudge" hidden><span id="pNudgeT">🔔 Ative as notificações para saber na hora quando chegar mensagem.</span><button type="button" id="pNudgeB">Ativar</button><button type="button" class="x" id="pNudgeX" aria-label="Agora não">✕</button></div>
   <section class="tk" id="tkCard" aria-label="Tarefas fixadas" hidden>
     <div class="tkh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3F5A47" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
       <span id="tkTitle">Tarefas</span>
       <button class="tkc" id="tkToggle" aria-expanded="true" aria-label="Recolher tarefas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#55705C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg></button></div>
     <div id="tkList"></div>
     <div class="tkf" id="tkFoot"><button id="tkNew" type="button">+ Nova tarefa</button><button id="tkAll" type="button">Ver todas</button></div>
+    <button class="tkpend" id="tkPend" type="button" hidden></button>
   </section>
   <button class="pin" id="pinBar" hidden>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3F5A47" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76V6h6v4.76l2 3.24H7z"/><path d="M8 2h8"/></svg>
@@ -225,6 +240,13 @@ textarea.box{width:100%;border-radius:14px;border:1px solid var(--line);backgrou
 </section>
 
 <!-- ============ PASSAGEM DE TURNO ============ -->
+<section class="view" id="vPend" aria-label="Pendências da Laianne">
+  <header>
+    <button class="ib back" aria-label="Voltar para a conversa"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2A22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <p class="big" id="pendTitle">Pendências da Laianne</p>
+  </header>
+  <div class="pg"><p class="sub" id="pendSub" style="margin:10px 0 4px;line-height:1.4"></p><div id="pendList"></div></div>
+</section>
 <section class="view" id="vTurno" aria-label="Passagem de turno">
   <header>
     <button class="ib back" aria-label="Voltar para a conversa"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2A22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -262,15 +284,17 @@ let M=[],T=[],H=[];
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
 const hm=d=>new Date(d).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 const dayL=d=>{const x=new Date(d),t=new Date();const y=new Date();y.setDate(t.getDate()-1);if(x.toDateString()===t.toDateString())return'Hoje';if(x.toDateString()===y.toDateString())return'Ontem';return x.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})};
-function go(v){['vChat','vTasks','vTurno'].forEach(id=>$(id).classList.toggle('on',id===v));if(v==='vChat')setTimeout(scrollEnd,30);if(v==='vTurno')ackSeen()}
+function go(v){['vChat','vTasks','vTurno','vPend'].forEach(id=>$(id).classList.toggle('on',id===v));if(v==='vChat')setTimeout(scrollEnd,30);if(v==='vTurno')ackSeen()}
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>go('vChat'));
 $('more').onclick=()=>openSheet(`<h2 style="margin:0;font-size:17px;font-weight:500">Conversa</h2>
   <div class="mact">
     <button type="button" id="mT">✓ Todas as tarefas</button>
     <button type="button" id="mH">⇄ Passagem de turno</button>
+    <button type="button" id="mP">☰ ${ME.isOwner?'Minhas pendências que o '+esc(otherName)+' vê':'Pendências da Laianne'}</button>
+    <button type="button" id="mN">🔔 Notificações</button>
     <button type="button" id="mD" class="danger">🗑 Apagar conversa</button>
   </div><button class="sec" id="mX" style="flex:none" type="button">Cancelar</button>`,()=>{
-  $('mT').onclick=()=>{closeSheet();go('vTasks');drawTasks()};$('mH').onclick=()=>{closeSheet();go('vTurno')};$('mD').onclick=clearAsk;$('mX').onclick=closeSheet});
+  $('mT').onclick=()=>{closeSheet();go('vTasks');drawTasks()};$('mP').onclick=()=>{closeSheet();go('vPend');drawPend()};$('mN').onclick=()=>{closeSheet();P.openCfg4?P.openCfg4():(P.openCfg&&P.openCfg(ME))};$('mH').onclick=()=>{closeSheet();go('vTurno')};$('mD').onclick=clearAsk;$('mX').onclick=closeSheet});
 function clearAsk(){const n=T.filter(t=>!t.done).length;
   openSheet(`<h2 style="margin:0;font-size:18px;font-weight:500">Apagar a conversa?</h2>
   <p style="margin:0;font-size:14px;line-height:1.45;color:#3F4A41">Todas as mensagens, fotos e documentos somem para você e para ${ME.isOwner?'o ':'a '}${esc(otherName)}.</p>
@@ -283,7 +307,7 @@ function clearAsk(){const n=T.filter(t=>!t.done).length;
       const{error}=await SB.rpc('clear_chat');
       if(error){b.disabled=false;b.textContent='Apagar conversa';toast('Não consegui apagar. Confira a internet.');return}
       await sysMsg(`${ME.name} apagou a conversa`,'clr');closeSheet();M=[];R=[];await loadAll();toast('Conversa apagada. As tarefas continuam.')}})}
-async function sysMsg(text,kind){try{await SB.from('messages').insert({body:text,sender_name:ME.name,kind:'sys:'+(kind||'info')})}catch(e){}}
+async function sysMsg(text,kind){try{const{data}=await SB.from('messages').insert({body:text,sender_name:ME.name,kind:'sys:'+(kind||'info')}).select('id').single();if(data&&P.notifyOthers)P.notifyOthers('message',data.id)}catch(e){}}
 const hmDue=d=>{const x=new Date(d),t=new Date();const same=x.toDateString()===t.toDateString();const tm=x.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});if(same)return tm;const y=new Date();y.setDate(t.getDate()+1);if(x.toDateString()===y.toDateString())return'amanhã '+tm;return x.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+tm};
 let tkOpen=true;try{tkOpen=localStorage.getItem('linha-tk')!=='0'}catch(e){}
 function drawTk(){const card=$('tkCard');const open=T.filter(t=>!t.done).sort((a,b)=>(a.due_at||'9')<(b.due_at||'9')?-1:1);
@@ -415,7 +439,7 @@ async function send(){const body=inp.value.trim();if((!body&&!att)||sending)retu
     inp.value='';inp.style.height='auto';setReply(null);att=null;$('attPrev').hidden=true;drawMsgs();scrollEnd();
     const{data:ins,error}=await SB.from('messages').insert(row).select('id').single();
     if(error){TMP=TMP.filter(x=>x!==tmp);drawMsgs();inp.value=body;toast('Não enviou. Confira a internet.');return}
-    SEEN.add(ins.id);TMP=TMP.filter(x=>x!==tmp);await loadAll()}
+    SEEN.add(ins.id);if(P.notifyOthers)P.notifyOthers('message',ins.id);TMP=TMP.filter(x=>x!==tmp);await loadAll()}
   finally{sending=false;$('send').disabled=false}}
 $('plus').onclick=()=>openSheet(`<h2 style="margin:0;font-size:17px;font-weight:500">Anexar ou criar</h2>
   <div class="mact">
@@ -476,7 +500,7 @@ function drawTurno(){$('hList').innerHTML=H.length?H.slice(0,10).map((h,i)=>{con
     ${h.ack_at?`<span class="sub">Lido por ${esc(h.ack_by===ME.name?'você':h.ack_by)} · ${hm(h.ack_at)}</span>`:(mine?'<span class="sub">Ainda não lido</span>':`<button class="primary" data-ack="${h.id}" style="height:46px">Li e assumi o turno</button>`)}</div>`}).join(''):'<p class="empty">Nenhum recado ainda.</p>'}
 $('hList').addEventListener('click',async e=>{const b=e.target.closest('[data-ack]');if(!b)return;await SB.from('handoffs').update({ack_by:ME.name,ack_at:new Date().toISOString()}).eq('id',+b.dataset.ack);toast('Turno assumido')});
 function ackSeen(){}
-$('hSend').onclick=async()=>{const body=$('hText').value.trim();if(!body){$('hText').focus();return}const{error}=await SB.from('handoffs').insert({body,author_name:ME.name});if(error){toast('Não enviou.');return}$('hText').value='';toast('Recado enviado')};
+$('hSend').onclick=async()=>{const body=$('hText').value.trim();if(!body){$('hText').focus();return}const{data:hd,error}=await SB.from('handoffs').insert({body,author_name:ME.name}).select('id').single();if(error){toast('Não enviou.');return}if(P.notifyOthers)P.notifyOthers('handoff',hd.id);$('hText').value='';toast('Recado enviado')};
 $('hTasks').onclick=async()=>{const L=$('hText').value.split('\n').map(s=>s.replace(/^[-•*\s]+/,'').trim()).filter(Boolean);if(!L.length){$('hText').focus();return}
   const{error}=await SB.from('tasks').insert(L.map(t=>({title:t.slice(0,300),who:'nos'})));if(error){toast('Não consegui criar.');return}toast(L.length+(L.length===1?' tarefa criada':' tarefas criadas'))};
 
@@ -485,6 +509,31 @@ function openSheet(html,after){$('sheetIn').innerHTML=html;$('sheet').classList.
 function closeSheet(){$('sheet').classList.remove('on')}
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();$('viewer').classList.remove('on')}});
+
+/* ---------- pendências da Laianne (só leitura) ---------- */
+let PEND=null;
+async function loadPend(){const{data}=await SB.from('shared_lists').select('data,updated_at').eq('id','pendencias').maybeSingle();PEND=data||null;drawPendChip();if($('vPend').classList.contains('on'))drawPend()}
+function pendCount(){return PEND?((PEND.data.tasks||[]).length+(PEND.data.mae||[]).length):0}
+function drawPendChip(){const b=$('tkPend');const n=pendCount();b.hidden=!n;b.innerHTML=`<span>☰ ${ME.isOwner?'Suas pendências que o '+esc(otherName)+' vê':'Pendências da Laianne'}</span><span>${n} ›</span>`}
+$('tkPend').onclick=()=>{go('vPend');drawPend()};
+function drawPend(){const d=PEND?PEND.data:{tasks:[],mae:[]};const today=new Date().toISOString().slice(0,10);
+  $('pendTitle').textContent=ME.isOwner?'Suas pendências':'Pendências da Laianne';
+  $('pendSub').textContent=(ME.isOwner?'É isto que o '+otherName+' vê, só para leitura. Atualiza sozinho quando você mexe na Rotina.':'Só para ver. Quem marca como feito é a Laianne, na Rotina dela.')+(PEND?' · atualizado '+dayL(PEND.updated_at).toLowerCase()+' '+hm(PEND.updated_at):'');
+  const fd=x=>{const [y,m,dd]=x.split('-');return dd+'/'+m};
+  const card=t=>{const late=t.due&&t.due<today;return`<div class="pend"><span class="t"><span class="pdot ${esc(t.pri)}" aria-hidden="true"></span>${esc(t.t)}</span><span class="pm${late?' late':''}">${t.due?(late?'atrasada · ':(t.due===today?'hoje':''))+(t.due===today?'':fd(t.due)):'sem data'}${t.time?' · '+esc(t.time):''}${t.cat?' · '+esc(t.cat):''}</span>${t.sub&&t.sub.length?'<ul>'+t.sub.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}</div>`};
+  const T2=(d.tasks||[]).slice().sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1);
+  const late=T2.filter(t=>t.due&&t.due<today),hoje=T2.filter(t=>t.due===today),prox=T2.filter(t=>t.due&&t.due>today),sem=T2.filter(t=>!t.due);
+  let h='';if(late.length)h+='<h2>Atrasadas</h2>'+late.map(card).join('');if(hoje.length)h+='<h2>Hoje</h2>'+hoje.map(card).join('');if(prox.length)h+='<h2>Próximas</h2>'+prox.map(card).join('');if(sem.length)h+='<h2>Sem data</h2>'+sem.map(card).join('');
+  if((d.mae||[]).length)h+='<h2>Coisas a resolver</h2>'+d.mae.map(x=>`<div class="pend"><span class="t">${esc(x.t)}</span>${x.n?'<span class="pm">'+esc(x.n)+'</span>':''}</div>`).join('');
+  $('pendList').innerHTML=h||'<p class="empty">Nada pendente agora.</p>'}
+/* ---------- convite para ligar as notificações ---------- */
+function drawNudge(){const n=$('pNudge');const i=P.pushInfo?P.pushInfo():null;let off=false;try{off=localStorage.getItem('linha-pnudge')==='0'}catch(e){}
+  if(!i||!i.ok||off||i.perm==='granted'||i.perm==='denied'){n.hidden=true;return}
+  n.hidden=false;$('pNudgeT').textContent=i.needInstall?'🔔 Para receber notificações no iPhone, instale o app na tela de início.':'🔔 Ative as notificações para saber na hora quando chegar mensagem.';
+  $('pNudgeB').textContent=i.needInstall?'Como instalar':'Ativar'}
+$('pNudgeB').onclick=async()=>{const i=P.pushInfo();if(i.needInstall){P.openCfg4?P.openCfg4():P.openCfg(ME);return}const b=$('pNudgeB');b.disabled=true;b.textContent='…';const r=await P.enablePush();b.disabled=false;
+  if(r.ok)toast('Notificações ligadas! Chegou um teste.');else if(r.why==='denied')toast('Bloqueado. Libere nas notificações do celular.');else toast('Não deu para ativar agora.');drawNudge()};
+$('pNudgeX').onclick=()=>{try{localStorage.setItem('linha-pnudge','0')}catch(e){}drawNudge()};
 
 /* ---------- dados + tempo real ---------- */
 async function loadAll(){const[a,b,c]=await Promise.all([
@@ -499,7 +548,9 @@ let pend=null;const later=()=>{clearTimeout(pend);pend=setTimeout(loadAll,150)};
 SB.channel('chat-db').on('postgres_changes',{event:'*',schema:'public',table:'messages'},p=>{if(p.eventType==='INSERT'&&p.new.sender!==ME.id){const t=$('typing');t&&t.classList.remove('on');$('presence').textContent='trabalho'}later();if(p.eventType==='INSERT'&&p.new.sender!==ME.id)P.LINKBUS&&P.LINKBUS.chatPing&&P.LINKBUS.chatPing(p.new)})
   .on('postgres_changes',{event:'*',schema:'public',table:'tasks'},later)
   .on('postgres_changes',{event:'*',schema:'public',table:'handoffs'},later)
-  .on('postgres_changes',{event:'*',schema:'public',table:'reactions'},later).subscribe();
+  .on('postgres_changes',{event:'*',schema:'public',table:'reactions'},later)
+  .on('postgres_changes',{event:'*',schema:'public',table:'shared_lists'},()=>loadPend()).subscribe();
+loadPend();drawNudge();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadAll()});
 window.__chatShown=()=>{markRead();scrollEnd()};
 setInterval(()=>{if(document.visibilityState==='visible')drawTk()},60000);

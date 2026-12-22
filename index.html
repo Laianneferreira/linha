@@ -162,7 +162,7 @@ window.openCfg=function(ME){
   const android=/Android/i.test(navigator.userAgent);
   const el=document.getElementById('cfgIn');
   el.innerHTML=`<h2 id="cfgT">Configurações do app</h2>
-  <h3>Instalar no iPhone</h3>
+  <h3>Instalar no celular</h3>
   ${inst?'<p class="ok">✓ O app já está instalado neste aparelho.</p>':window.__bip?`<p>Este celular instala com um toque.</p><div class="row"><button class="pri" id="cfgBip" type="button">Instalar o app agora</button></div>`:android?`<p>No Android, pelo <b>Chrome</b>:</p>
   <ol><li>Abra este endereço no <b>Chrome</b>.</li><li>Toque nos <b>3 pontinhos</b> (⋮) no canto de cima.</li><li>Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>) e confirme.</li></ol>
   <div class="row"><button class="pri" id="cfgShare" type="button">Copiar o endereço do app</button></div>`:`<p>${iOS?'O iPhone não deixa site nenhum se instalar sozinho, então são 3 toques:':'No iPhone, pelo Safari:'}</p>
@@ -170,6 +170,7 @@ window.openCfg=function(ME){
   <div class="row"><button class="pri" id="cfgShare" type="button">${navigator.share?'Abrir o Compartilhar':'Copiar o endereço do app'}</button></div>`}
   ${ME.isOwner?`<h3>Chat do trabalho</h3><p>Convide quem pode conversar com você no chat. Essa pessoa só vê o chat.</p>
   <div class="row"><input id="cfgMail" type="email" placeholder="e-mail do Romeu" autocomplete="off"><button class="pri" id="cfgInv" type="button">Convidar</button></div><p id="cfgMsg" role="status"></p>`:''}
+  <h3>Notificações</h3><div id="cfgPush"></div>
   <h3>Conta</h3><p>${ME.email}</p>
   <div class="row"><button id="cfgOut" type="button">Sair</button><button id="cfgClose" type="button">Fechar</button></div>`;
   const box=document.getElementById('cfg');box.classList.add('on');
@@ -177,6 +178,13 @@ window.openCfg=function(ME){
   box.onclick=e=>{if(e.target===box)close()};
   document.getElementById('cfgClose').onclick=close;
   document.getElementById('cfgOut').onclick=()=>signOut();
+  (function drawPush(){const box=document.getElementById('cfgPush');const i=pushInfo();
+    if(!i.ok){box.innerHTML='<p>Este navegador não recebe notificações.</p>';return}
+    if(i.needInstall){box.innerHTML='<p>No iPhone, as notificações só funcionam com o app <b>instalado</b> na tela de início. Instale (passos acima) e abra pelo ícone.</p>';return}
+    if(i.perm==='denied'){box.innerHTML='<p>As notificações estão bloqueadas. Libere em Ajustes do celular → Notificações → Linha (no Android: Configurações → Apps → Chrome/Linha → Notificações).</p>';return}
+    box.innerHTML=i.perm==='granted'?'<p class="ok">✓ Notificações ligadas neste aparelho.</p><div class="row"><button type="button" id="pTest">Enviar um teste</button></div>':'<p>Receba um aviso no celular quando chegar mensagem, tarefa ou recado de turno.</p><div class="row"><button class="pri" type="button" id="pOn">Ativar notificações</button></div>';
+    const on=document.getElementById('pOn');if(on)on.onclick=async()=>{on.disabled=true;on.textContent='Ativando…';const r=await enablePush();if(!r.ok&&r.why!=='denied')box.insertAdjacentHTML('beforeend','<p>Não consegui ativar ('+r.why+'). Tente de novo.</p>');drawPush()};
+    const t=document.getElementById('pTest');if(t)t.onclick=async()=>{t.disabled=true;await enablePush();t.textContent='Enviado! Confira o celular'}})();
   const bp=document.getElementById('cfgBip');
   if(bp)bp.onclick=async()=>{const e=window.__bip;if(!e)return;e.prompt();try{const r=await e.userChoice;if(r.outcome==='accepted'){window.__bip=null;bp.textContent='Instalado!'}}catch(x){}};
   const sh=document.getElementById('cfgShare');
